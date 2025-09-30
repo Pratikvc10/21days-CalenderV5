@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>21-Day Challenge Calendar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .date-input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .progress-section {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar-container {
+            background: #f0f0f0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #555;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .day-card {
+            background: #f8f9fa;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .day-card.completed {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: white;
+        }
+
+        .day-card.today {
+            border-color: #f39c12;
+            border-width: 4px;
+        }
+
+        .day-number {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .day-date {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 20px;
+        }
+
+        .note-icon {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            font-size: 16px;
+            opacity: 0.7;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #333;
+            transform: none;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .welcome-message h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 21-Day Challenge</h1>
+        
+        <div class="controls">
+            <div class="date-input-group">
+                <label for="startDate">Start Date:</label>
+                <input type="date" id="startDate">
+            </div>
+            <button class="btn-primary" onclick="setStartDate()">Set Start Date</button>
+            <button class="btn-danger" onclick="undoAll()">Undo All</button>
+            <button class="btn-success" onclick="downloadData()">Download Data</button>
+        </div>
+
+        <div id="progressSection" class="progress-section" style="display: none;">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">0%</div>
+            </div>
+            <div class="progress-text" id="progressText">0 of 21 days completed</div>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid"></div>
+
+        <div id="welcomeMessage" class="welcome-message">
+            <h2>Welcome to Your 21-Day Challenge!</h2>
+            <p>Set a start date above to begin your journey.</p>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div id="noteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Day <span id="modalDayNumber"></span> Note</h2>
+                <button class="close-btn" onclick="closeNoteModal()">&times;</button>
+            </div>
+            <textarea id="noteTextarea" placeholder="Write your notes here..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeNoteModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveNote()">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        // Use IndexedDB for persistent storage
+        let db;
+        const DB_NAME = 'Challenge21DB';
+        const STORE_NAME = 'challengeData';
+
+        // Initialize IndexedDB
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, 1);
+
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve(db);
+                };
+
+                request.onupgradeneeded = (event) => {
+                    db = event.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+            });
+        }
+
+        // Save data to IndexedDB
+        function saveData(key, value) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const store = transaction.objectStore(STORE_NAME);
+                const request = store.put(value, key);
+
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Load data from IndexedDB
+        function loadData(key) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readonly');
+                const store = transaction.objectStore(STORE_NAME);
+                const request = store.get(key);
+
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Initialize app
+        async function init() {
+            await initDB();
+            await loadState();
+            render();
+        }
+
+        let state = {
+            startDate: null,
+            completedDays: [],
+            notes: {}
+        };
+
+        async function loadState() {
+            const startDate = await loadData('startDate');
+            const completedDays = await loadData('completedDays');
+            const notes = await loadData('notes');
+            
+            if (startDate) state.startDate = startDate;
+            if (completedDays) state.completedDays = completedDays;
+            if (notes) state.notes = notes;
+        }
+
+        async function setStartDate() {
+            const dateInput = document.getElementById('startDate');
+            if (!dateInput.value) {
+                alert('Please select a start date');
+                return;
+            }
+
+            state.startDate = dateInput.value;
+            state.completedDays = [];
+            state.notes = {};
+            
+            await saveData('startDate', state.startDate);
+            await saveData('completedDays', state.completedDays);
+            await saveData('notes', state.notes);
+            
+            render();
+        }
+
+        async function toggleDay(dayIndex, event) {
+            // Check if click was on the note icon area
+            if (event && event.target.closest('.note-icon')) {
+                return;
+            }
+            
+            const index = state.completedDays.indexOf(dayIndex);
+            if (index > -1) {
+                state.completedDays.splice(index, 1);
+            } else {
+                state.completedDays.push(dayIndex);
+            }
+            
+            await saveData('completedDays', state.completedDays);
+            render();
+        }
+
+        async function undoAll() {
+            if (confirm('Are you sure you want to reset all completed days? (Notes will be preserved)')) {
+                state.completedDays = [];
+                await saveData('completedDays', state.completedDays);
+                render();
+            }
+        }
+
+        let currentEditingDay = null;
+
+        function openNoteModal(dayIndex, event) {
+            event.stopPropagation();
+            currentEditingDay = dayIndex;
+            document.getElementById('modalDayNumber').textContent = dayIndex + 1;
+            document.getElementById('noteTextarea').value = state.notes[dayIndex] || '';
+            document.getElementById('noteModal').classList.add('active');
+        }
+
+        function closeNoteModal() {
+            document.getElementById('noteModal').classList.remove('active');
+            currentEditingDay = null;
+        }
+
+        async function saveNote() {
+            if (currentEditingDay === null) return;
+            
+            const noteText = document.getElementById('noteTextarea').value.trim();
+            
+            if (noteText) {
+                state.notes[currentEditingDay] = noteText;
+            } else {
+                delete state.notes[currentEditingDay];
+            }
+            
+            await saveData('notes', state.notes);
+            closeNoteModal();
+            render();
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('noteModal');
+            if (event.target === modal) {
+                closeNoteModal();
+            }
+        });
+
+        function render() {
+            const welcomeMsg = document.getElementById('welcomeMessage');
+            const calendarGrid = document.getElementById('calendarGrid');
+            const progressSection = document.getElementById('progressSection');
+
+            if (!state.startDate) {
+                welcomeMsg.style.display = 'block';
+                calendarGrid.innerHTML = '';
+                progressSection.style.display = 'none';
+                return;
+            }
+
+            welcomeMsg.style.display = 'none';
+            progressSection.style.display = 'block';
+
+            const startDate = new Date(state.startDate + 'T00:00:00');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            let html = '';
+            for (let i = 0; i < 21; i++) {
+                const dayDate = new Date(startDate);
+                dayDate.setDate(startDate.getDate() + i);
+                
+                const isCompleted = state.completedDays.includes(i);
+                const isToday = dayDate.getTime() === today.getTime();
+                const hasNote = state.notes[i] && state.notes[i].trim().length > 0;
+                
+                const dateStr = dayDate.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+
+                html += `
+                    <div class="day-card ${isCompleted ? 'completed' : ''} ${isToday ? 'today' : ''}" 
+                         onclick="toggleDay(${i}, event)">
+                        ${hasNote ? `<span class="note-icon" onclick="openNoteModal(${i}, event)" title="View/Edit Note">📝</span>` : `<span class="note-icon" onclick="openNoteModal(${i}, event)" title="Add Note" style="opacity: 0.3;">📝</span>`}
+                        ${isCompleted ? '<span class="checkmark">✓</span>' : ''}
+                        <div class="day-number">Day ${i + 1}</div>
+                        <div class="day-date">${dateStr}</div>
+                    </div>
+                `;
+            }
+
+            calendarGrid.innerHTML = html;
+
+            // Update progress
+            const completed = state.completedDays.length;
+            const percentage = Math.round((completed / 21) * 100);
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressBar').textContent = percentage + '%';
+            document.getElementById('progressText').textContent = 
+                `${completed} of 21 days completed`;
+
+            // Set date input value
+            document.getElementById('startDate').value = state.startDate;
+        }
+
+        async function downloadData() {
+            if (!state.startDate) {
+                alert('Please set a start date first');
+                return;
+            }
+
+            const zip = new JSZip();
+
+            // Create JSON data
+            const jsonData = {
+                startDate: state.startDate,
+                completedDays: state.completedDays,
+                notes: state.notes,
+                totalDays: 21,
+                progress: state.completedDays.length,
+                exportDate: new Date().toISOString()
+            };
+
+            zip.file('challenge_data.json', JSON.stringify(jsonData, null, 2));
+
+            // Create CSV data
+            let csvContent = 'Day,Date,Status,Note\n';
+            const startDate = new Date(state.startDate + 'T00:00:00');
+            
+            for (let i = 0; i < 21; i++) {
+                const dayDate = new Date(startDate);
+                dayDate.setDate(startDate.getDate() + i);
+                const dateStr = dayDate.toLocaleDateString('en-US');
+                const status = state.completedDays.includes(i) ? 'Completed' : 'Not Completed';
+                const note = state.notes[i] ? `"${state.notes[i].replace(/"/g, '""')}"` : '';
+                csvContent += `${i + 1},${dateStr},${status},${note}\n`;
+            }
+
+            zip.file('challenge_data.csv', csvContent);
+
+            // Create README
+            const readme = `21-Day Challenge Data Export
+            
+Start Date: ${state.startDate}
+Days Completed: ${state.completedDays.length} / 21
+Progress: ${Math.round((state.completedDays.length / 21) * 100)}%
+Export Date: ${new Date().toLocaleString()}
+
+Files included:
+- challenge_data.json: Complete data in JSON format
+- challenge_data.csv: Progress data in CSV format
+`;
+
+            zip.file('README.txt', readme);
+
+            // Generate and download zip
+            const content = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(content);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '21_day_challenge_' + new Date().toISOString().split('T')[0] + '.zip';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize on page load
+        init();
+    </script>
+</body>
+</html>
